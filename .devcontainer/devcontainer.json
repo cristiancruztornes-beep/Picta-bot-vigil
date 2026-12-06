@@ -12,5 +12,5 @@
     "PYTHON_BIN": "python3",
     "APP_URL": ""
   },
-  "postAttachCommand": "bash scripts/codespace_arranque.sh"
+  "postStartCommand": "bash scripts/codespace_arranque.sh"
 }
