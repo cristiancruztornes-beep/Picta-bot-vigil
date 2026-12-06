@@ -17,6 +17,7 @@ export PYTHON_BIN="$PWD/.venv/bin/python"
 
 pkill -f "start.mjs" 2>/dev/null || true
 pkill -f "auto_apagado.py" 2>/dev/null || true
+curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteWebhook" > /dev/null || true
 nohup node start.mjs > /tmp/picta.log 2>&1 &
 nohup .venv/bin/python scripts/auto_apagado.py > /tmp/apagado.log 2>&1 &
 
