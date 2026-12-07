@@ -3165,7 +3165,7 @@ var PROMO_CHANNELS_FILE = path3.join(STATE_DIR, "promo_channels.json");
 var PENDING_PROMOS_FILE = path3.join(STATE_DIR, "pending_promos.json");
 var CHANNEL_REQUESTS_FILE = path3.join(STATE_DIR, "channel_requests.json");
 var IGNORED_REQUEST_COMMENTS_FILE = path3.join(STATE_DIR, "ignored_comment_requests.json");
-var MASTER_ADMIN_CHAT_ID = "1981484200";
+var MASTER_ADMIN_CHAT_ID = String(process.env.MASTER_ADMIN_CHAT_ID || process.env.TELEGRAM_OWNER_ID || "");
 var MASTER_PRIVATE_REQUESTS_CHANNEL = {
   targetChannelId: "-1004395450472",
   targetChannelLabel: "Pedidos Canal Oficial (@multiversovisual)",

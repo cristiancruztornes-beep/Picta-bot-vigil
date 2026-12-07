@@ -240,7 +240,7 @@ const PROMO_CHANNELS_FILE = path.join(STATE_DIR, 'promo_channels.json');
 const PENDING_PROMOS_FILE = path.join(STATE_DIR, 'pending_promos.json');
 const CHANNEL_REQUESTS_FILE = path.join(STATE_DIR, 'channel_requests.json');
 const IGNORED_REQUEST_COMMENTS_FILE = path.join(STATE_DIR, 'ignored_comment_requests.json');
-const MASTER_ADMIN_CHAT_ID = '1981484200'; // Admin (Administrador Principal)
+const MASTER_ADMIN_CHAT_ID = String(process.env.MASTER_ADMIN_CHAT_ID || process.env.TELEGRAM_OWNER_ID || ''); // Admin (Administrador Principal)
 
 // Private requests channel default exclusive to Master Admin ONLY (never exposed or shared with guests)
 const MASTER_PRIVATE_REQUESTS_CHANNEL = {
