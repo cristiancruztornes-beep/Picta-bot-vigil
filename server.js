@@ -39,7 +39,7 @@ var PICTA_CHANNEL_CLASIFICACIONES = [
 ];
 function isMasterAdminChat(chatId) {
   const clean = String(chatId || "").trim();
-  return clean === "8535855910";
+  return clean === "1981484200";
 }
 function extractPictaEntityId(raw) {
   if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) return Math.trunc(raw);
@@ -1803,26 +1803,8 @@ ${escapePromoHtml(syn)}`);
 // src/utils/mtprotoFastDownload.ts
 var MTPROTO_TURBO_CHUNK_BYTES = 1024 * 1024;
 var MTPROTO_FALLBACK_CHUNK_BYTES = 512 * 1024;
-var MTPROTO_TCP_POOL_SIZE = Number(process.env.MTPROTO_POOL_SIZE || 2);
-var MTPROTO_PIPELINE_MAX_PER_SOCKET = Number(process.env.MTPROTO_PIPELINE || 2);
-var MTPROTO_MAX_CHUNK_ATTEMPTS = Number(process.env.MTPROTO_MAX_ATTEMPTS || 20);
-
-// Mensajes reenviados: quita "Title:/Size:" del texto y usa ese título como nombre real
-function limpiarCaptionReenviado(rawCaption) {
-  const lines = String(rawCaption || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  let title = "";
-  const rest = [];
-  for (const line of lines) {
-    const t = line.match(/^(?:title|t[ií]tulo)\s*:\s*(.+)$/i);
-    if (t) {
-      title = t[1].trim();
-      continue;
-    }
-    if (/^(?:size|tama[ñn]o|duration|duraci[oó]n)\s*:/i.test(line)) continue;
-    rest.push(line);
-  }
-  return { title, caption: rest.join("\n").trim() };
-}
+var MTPROTO_TCP_POOL_SIZE = 6;
+var MTPROTO_PIPELINE_MAX_PER_SOCKET = 4;
 var MTPROTO_SAFE_PARALLEL_WORKERS = MTPROTO_TCP_POOL_SIZE * MTPROTO_PIPELINE_MAX_PER_SOCKET;
 var MTPROTO_SLEEP_THRESHOLD_SECONDS = 30;
 var S3_UPLOAD_HIGH_WATER_MARK_BYTES = 256 * 1024;
@@ -2445,7 +2427,7 @@ function computeEnrichedAdminUsersSummary(params) {
 // src/utils/multiPartDiskAssembler.ts
 import fs2 from "fs";
 import path2 from "path";
-import { execFile, spawn } from "child_process";
+import { execFile } from "child_process";
 import { promisify } from "util";
 var execFileAsync = promisify(execFile);
 var VIDEO_EXTS = /* @__PURE__ */ new Set([".mp4", ".mkv", ".avi", ".mov", ".webm", ".flv", ".wmv", ".ts", ".m4v"]);
@@ -3183,7 +3165,7 @@ var PROMO_CHANNELS_FILE = path3.join(STATE_DIR, "promo_channels.json");
 var PENDING_PROMOS_FILE = path3.join(STATE_DIR, "pending_promos.json");
 var CHANNEL_REQUESTS_FILE = path3.join(STATE_DIR, "channel_requests.json");
 var IGNORED_REQUEST_COMMENTS_FILE = path3.join(STATE_DIR, "ignored_comment_requests.json");
-var MASTER_ADMIN_CHAT_ID = "8535855910";
+var MASTER_ADMIN_CHAT_ID = "1981484200";
 var MASTER_PRIVATE_REQUESTS_CHANNEL = {
   targetChannelId: "-1004395450472",
   targetChannelLabel: "Pedidos Canal Oficial (@multiversovisual)",
@@ -3245,25 +3227,25 @@ function detectCloudRunUrl() {
   if (envUrl && envUrl !== "MY_APP_URL" && envUrl.startsWith("http") && !envUrl.includes("ais-dev-")) {
     return envUrl.replace(/\/+$/, "");
   }
-  return "https://untitled-3150.ai.studio";
+  return "";
 }
 var botConfig = {
   telegramBotToken: process.env.TELEGRAM_BOT_TOKEN || "",
-  telegramApiId: process.env.TELEGRAM_API_ID || "",
-  telegramApiHash: process.env.TELEGRAM_API_HASH || "",
+  telegramApiId: process.env.TELEGRAM_API_ID || "23067663",
+  telegramApiHash: process.env.TELEGRAM_API_HASH || "8b2aa6c8a7372df2f1a344b541a2aadb",
   telegramLocalApiUrl: process.env.TELEGRAM_LOCAL_API_URL || "",
   webhookUrl: `${detectCloudRunUrl()}/api/telegram/webhook`,
   useWebhook: true,
   allowedChatIds: "",
-  pictaUsername: process.env.PICTA_USERNAME || "",
-  pictaPassword: process.env.PICTA_PASSWORD || "",
+  pictaUsername: process.env.PICTA_USERNAME || "50000000",
+  pictaPassword: process.env.PICTA_PASSWORD || "Ghost.0210",
   pictaClientId: PICTA_OFFICIAL_CLIENT_ID,
   pictaBaseUrl: "https://admin.picta.cu",
   pictaUploadEndpoint: "https://api.picta.cu/v1/publicacion/",
   pictaAuthType: "oauth_password",
   pictaAuthToken: "",
   pictaCookie: "",
-  pictaChannelId: process.env.PICTA_CHANNEL_ID || "36319",
+  pictaChannelId: "36319",
   // Canal Oficial (#36319)
   pictaTipologiaId: "8",
   // Audiovisual
@@ -7774,17 +7756,7 @@ async function downloadDocumentFast(client, doc, outputFilePath, totalBytes, onP
                 await renewPrimaryDcSender(true);
               }
             }
-            // Espera creciente entre reintentos: 1s, 2s, 4s, 8s, 16s... (máx. 30s)
-            const backoffMs = Math.min(30000, 1000 * Math.pow(2, Math.min(attempt, 5)));
-            addMtprotoDiagLog({
-              level: "warn",
-              dcId: currentDcId,
-              activeSockets: getActiveSocketCount(),
-              maxSockets: desiredTotalSockets,
-              message: `Reintento ${attempt}/${MTPROTO_MAX_CHUNK_ATTEMPTS} en ${Math.round(backoffMs / 1000)}s (${classified.kind}: ${rawErrMsg})`
-            });
-            await new Promise((r) => setTimeout(r, backoffMs));
-            if (attempt >= MTPROTO_MAX_CHUNK_ATTEMPTS) {
+            if (attempt >= 10) {
               fatalError = err instanceof Error ? err : new Error(classified.message);
               break;
             }
@@ -7815,108 +7787,6 @@ async function downloadDocumentFast(client, doc, outputFilePath, totalBytes, onP
     });
   }
 }
-// --- Preparación automática de Telethon (sin consola: todo queda en el log del panel) ---
-let TELETHON_LISTO = false;
-
-function ejecutarComando(cmd, args) {
-  return new Promise((resolve) => {
-    execFile(cmd, args, { timeout: 600000, env: process.env }, (err, stdout, stderr) => {
-      resolve({
-        ok: !err,
-        out: String(stdout || "") + String(stderr || ""),
-        error: err ? String(err.message) : ""
-      });
-    });
-  });
-}
-
-async function prepararTelethon() {
-  if (process.env.TELETHON_ENABLED !== "1") {
-    addLiveLog("telethon", "info", "Telethon desactivado (TELETHON_ENABLED != 1). Se usa GramJS.");
-    return;
-  }
-  const py = process.env.PYTHON_BIN || "python3";
-  const v = await ejecutarComando(py, ["--version"]);
-  if (!v.ok) {
-    addLiveLog("telethon", "warn", `Python no disponible (${py}). Se usa GramJS. Detalle: ${String(v.error).slice(0, 160)}`);
-    return;
-  }
-  addLiveLog("telethon", "info", `Python detectado: ${v.out.trim()}`);
-
-  const chequeo = () => ejecutarComando(py, ["-c", "import telethon; print(telethon.__version__)"]);
-  let chk = await chequeo();
-  if (!chk.ok) {
-    addLiveLog("telethon", "info", "Instalando Telethon 1.36.0 (primera vez, puede tardar varios minutos)...");
-    const inst1 = await ejecutarComando(py, ["-m", "pip", "install", "--break-system-packages", "telethon==1.36.0"]);
-    if (!inst1.ok) {
-      addLiveLog("telethon", "info", "Reintentando instalación con --user...");
-      await ejecutarComando(py, ["-m", "pip", "install", "--user", "--break-system-packages", "telethon==1.36.0"]);
-    }
-    chk = await chequeo();
-    if (!chk.ok) {
-      addLiveLog("telethon", "error", `No se pudo instalar Telethon. Se usa GramJS. Detalle: ${String(inst1.out || inst1.error).slice(-300)}`);
-      return;
-    }
-  }
-  addLiveLog("telethon", "info", `Telethon listo (${chk.out.trim()}).`);
-
-  const sesionPath = path.join(process.cwd(), "sesion_telethon.session");
-  if (!fs3.existsSync(sesionPath)) {
-    addLiveLog("telethon", "error", "Falta sesion_telethon.session en la raíz del servidor. Súbela desde tu PC. Se usa GramJS mientras tanto.");
-    return;
-  }
-  TELETHON_LISTO = true;
-  addLiveLog("telethon", "info", "Telethon activo: las descargas grandes usarán Telethon primero.");
-}
-
-// Descarga con Telethon (script Python). Se activa con TELETHON_ENABLED=1.
-function descargarConTelethon(chatRef, msgId, salidaPath, totalBytes, onProgress) {
-  return new Promise((resolve) => {
-    const py = process.env.PYTHON_BIN || "python3";
-    const script = path.join(process.cwd(), "telethon", "descargar_telethon.py");
-    const args = [
-      script,
-      "--chat", String(chatRef),
-      "--msg", String(msgId),
-      "--salida", salidaPath,
-      "--intentos", String(process.env.TELETHON_ATTEMPTS || 20)
-    ];
-    const hijo = spawn(py, args, { cwd: process.cwd(), env: process.env });
-    let buffer = "";
-    let ultimoError = "";
-    let okRuta = null;
-    hijo.stdout.on("data", (chunk) => {
-      buffer += chunk.toString();
-      let idx;
-      while ((idx = buffer.indexOf("\n")) >= 0) {
-        const linea = buffer.slice(0, idx).trim();
-        buffer = buffer.slice(idx + 1);
-        if (linea.startsWith("PROGRESO ")) {
-          const parts = linea.split(" ");
-          const actual = Number(parts[1]) || 0;
-          const total = Number(parts[2]) || totalBytes;
-          if (onProgress) onProgress(actual, total);
-        } else if (linea.startsWith("OK ")) {
-          okRuta = linea.slice(3);
-        } else if (linea.startsWith("ERROR ")) {
-          ultimoError = linea.slice(6);
-        } else if (linea.startsWith("INFO ")) {
-          addLiveLog("telethon", "info", linea.slice(5));
-        }
-      }
-    });
-    hijo.stderr.on("data", (c) => {
-      const txt = String(c).trim();
-      if (txt) ultimoError = txt.slice(0, 300);
-    });
-    hijo.on("error", (e) => resolve({ ok: false, error: `No se pudo ejecutar Python (${e.message})` }));
-    hijo.on("close", (code) => {
-      if (code === 0 && okRuta && fs3.existsSync(salidaPath)) resolve({ ok: true });
-      else resolve({ ok: false, error: ultimoError || `código de salida ${code}` });
-    });
-  });
-}
-
 async function downloadFullVideoFromTelegram(job, statusMsgId) {
   const safeExt = path3.extname(job.fileName) || ".mp4";
   const targetFilePath = path3.join(TMP_UPLOAD_DIR, `${job.id}${safeExt}`);
@@ -8066,25 +7936,6 @@ async function downloadFullVideoFromTelegram(job, statusMsgId) {
       clearInterval(cancelWatch);
     }
   }
-  // Archivos de hasta 20 MB: primero Bot API (sin MTProto, que es lo que falla en la red)
-  if (job.expectedBytes > 0 && job.expectedBytes <= 20 * 1024 * 1024 && job.fileId) {
-    try {
-      addLiveLog("telegram", "info", `Archivo de ${formatBytes(job.expectedBytes)}: descargando por Bot API (sin MTProto)...`);
-      const buf = await downloadTelegramThumbnailBuffer(job.fileId);
-      if (buf && buf.byteLength > 0) {
-        fs3.writeFileSync(targetFilePath, buf);
-        job.downloadedBytes = buf.byteLength;
-        job.diskVerifiedBytes = buf.byteLength;
-        job.integrityVerified = true;
-        job.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-        saveJobsToDisk();
-        if (onProgress) onProgress(buf.byteLength, buf.byteLength, {});
-        return targetFilePath;
-      }
-    } catch (botApiErr) {
-      addLiveLog("telegram", "warn", `Bot API falló (${String(botApiErr?.message || botApiErr).slice(0, 120)}); pasando a MTProto...`);
-    }
-  }
   let client = await ensureMtprotoClient();
   for (let retry = 0; !client && retry < 3; retry++) {
     addLiveLog(
@@ -8131,23 +7982,6 @@ async function downloadFullVideoFromTelegram(job, statusMsgId) {
   const isTelegramLinkSource = job.sourceType === "telegram_link" && Boolean(job.sourcePeerRef) && Number(job.sourceMessageId || 0) > 0;
   const resolvedLinkPeer = isTelegramLinkSource ? /^-?\d+$/.test(String(job.sourcePeerRef)) ? Number(job.sourcePeerRef) : String(job.sourcePeerRef) : Number(job.telegramChatId);
   const resolvedMsgIdForMtproto = isTelegramLinkSource ? Number(job.sourceMessageId) : job.telegramMessageId;
-  if (TELETHON_LISTO && resolvedLinkPeer && resolvedMsgIdForMtproto > 0) {
-    addLiveLog("telethon", "info", `Descargando con Telethon: "${job.fileName}"...`);
-    const r = await descargarConTelethon(resolvedLinkPeer, resolvedMsgIdForMtproto, targetFilePath, job.expectedBytes, (actual, total) => {
-      job.downloadedBytes = actual;
-      currentActivity = `Descargando con Telethon: ${job.fileName} \u2014 ${formatBytes(actual)} / ${formatBytes(total)}`;
-    });
-    if (r.ok) {
-      const size = fs3.statSync(targetFilePath).size;
-      job.downloadedBytes = size;
-      job.diskVerifiedBytes = size;
-      job.integrityVerified = true;
-      job.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-      saveJobsToDisk();
-      return targetFilePath;
-    }
-    addLiveLog("telethon", "warn", `Telethon falló (${String(r.error).slice(0, 160)}); usando GramJS...`);
-  }
   const peerId = Number(job.telegramChatId);
   const startTime = Date.now();
   let lastNetTelemetry = {
@@ -21207,11 +21041,9 @@ Para subir videos a tu propio canal de Picta, primero vincula tu cuenta tocando 
       );
       return;
     }
-    const esReenviado = Boolean(msg.forward_origin || msg.forward_date || msg.forward_from || msg.forward_from_chat);
-    const fwdClean = esReenviado ? limpiarCaptionReenviado(msg.caption) : null;
-    const fileName = (fwdClean?.title || videoObj.file_name) || `video_telegram_${msg.message_id}_${Date.now().toString().slice(-4)}.mp4`;
+    const fileName = videoObj.file_name || `video_telegram_${msg.message_id}_${Date.now().toString().slice(-4)}.mp4`;
     const fileSize = Number(videoObj.file_size || 0);
-    const caption = fwdClean ? fwdClean.caption : String(msg.caption || "").trim();
+    const caption = String(msg.caption || "").trim();
     const fileUniqueId = String(videoObj.file_unique_id || "");
     const thumbnailFileId = String(
       videoObj.thumbnail?.file_id || videoObj.thumb?.file_id || ""
@@ -21229,19 +21061,6 @@ Para subir videos a tu propio canal de Picta, primero vincula tu cuenta tocando 
       saveJobsToDisk();
       return;
     }
-    // Reenvío de 20 MB o menos: convertirlo en enlace directo (getFile) y usar la vía HTTP
-    let sourceLink = null;
-    if (esReenviado && videoObj.file_id && fileSize > 0 && fileSize <= 20 * 1024 * 1024) {
-      try {
-        const info = await callTelegramBotApi("getFile", { file_id: String(videoObj.file_id) });
-        if (info?.file_path) {
-          sourceLink = `https://api.telegram.org/file/bot${botConfig.telegramBotToken.trim()}/${info.file_path}`;
-          addLiveLog("telegram", "info", `Reenvío convertido en enlace directo (${formatBytes(fileSize)}).`);
-        }
-      } catch (linkErr) {
-        addLiveLog("telegram", "warn", `No se pudo crear enlace del reenvío (${String(linkErr?.message || linkErr).slice(0, 120)}); se usará MTProto.`);
-      }
-    }
     const analyzedIntake = analyzeVideoTitleAndSynopsis(fileName, caption);
     const newJob = {
       id: `job_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -21256,7 +21075,6 @@ Para subir videos a tu propio canal de Picta, primero vincula tu cuenta tocando 
       mimeType: videoObj.mime_type || "video/mp4",
       caption,
       expectedBytes: fileSize,
-      ...(sourceLink ? { sourceType: "http_url", sourceUrl: sourceLink } : {}),
       downloadedBytes: 0,
       integrityVerified: false,
       diskVerifiedBytes: 0,
@@ -23918,7 +23736,6 @@ async function startServer() {
     }
   }
   const httpServer = app.listen(PORT, "0.0.0.0", () => {
-    prepararTelethon().catch((e) => addLiveLog("telethon", "error", `Error preparando Telethon: ${String(e?.message || e).slice(0, 200)}`));
     const bootDiskStats = getScratchDiskStats(TMP_UPLOAD_DIR);
     console.log(
       `PictaBot Cloud Run Server listening on http://0.0.0.0:${PORT} (Scratch: ${TMP_UPLOAD_DIR}, Tipo: ${bootDiskStats.storageType}, Libre: ${formatBytes(bootDiskStats.freeBytes)}/${formatBytes(bootDiskStats.totalBytes)})`
