@@ -9,6 +9,7 @@
     "PORT": "3000",
     "PICTA_SCRATCH_DIR": "/workspaces/picta_uploads",
     "APP_URL": "http://localhost:3000",
+    "MASTER_ADMIN_CHAT_ID": "8535855910",
     "PYTHON_BIN": "python3"
   },
   "postStartCommand": "bash scripts/codespace_arranque.sh"
