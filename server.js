@@ -39,7 +39,7 @@ var PICTA_CHANNEL_CLASIFICACIONES = [
 ];
 function isMasterAdminChat(chatId) {
   const clean = String(chatId || "").trim();
-  return clean === "1981484200";
+  return clean === String(MASTER_ADMIN_CHAT_ID);
 }
 function extractPictaEntityId(raw) {
   if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) return Math.trunc(raw);
