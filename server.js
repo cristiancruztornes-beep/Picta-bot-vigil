@@ -279,7 +279,7 @@ function filterMatchingOwnedChannels(channels, query, userIdOrIdentity, excludeI
 function resolveGuestOrAdminChannelMeta(chatId, session, masterChannelId, masterChannelName) {
   const isMaster = isMasterAdminChat(chatId);
   if (isMaster) {
-    const chId = String(session?.channelId || masterChannelId || "36319").trim();
+    const chId = String(session?.channelId || masterChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")).trim();
     const chName = String(session?.channelName || masterChannelName || "Canal Oficial").trim();
     return {
       isMaster: true,
@@ -308,7 +308,7 @@ function sanitizeLeakedUserSession(session, masterChannelId) {
   if (isMasterAdminChat(session.chatId)) {
     return { session, changed: false };
   }
-  const masterIdStr = String(masterChannelId || "36319").trim();
+  const masterIdStr = String(masterChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")).trim();
   let changed = false;
   const copy = { ...session };
   if (Array.isArray(copy.availableChannels)) {
@@ -369,7 +369,7 @@ function isGenericAutoSynopsis(synopsis, rawCaption) {
   }
   return false;
 }
-function filterSeriesForChannel(seriesList, channelId, isMaster, masterChannelId = "36319") {
+function filterSeriesForChannel(seriesList, channelId, isMaster, masterChannelId = String(process.env.PICTA_CHANNEL_ID || "59005")) {
   const targetId = Number(channelId || 0);
   if (!targetId) return [];
   const masterNum = Number(masterChannelId || 36319);
@@ -3245,7 +3245,7 @@ var botConfig = {
   pictaAuthType: "oauth_password",
   pictaAuthToken: "",
   pictaCookie: "",
-  pictaChannelId: "36319",
+  pictaChannelId: String(process.env.PICTA_CHANNEL_ID || "59005"),
   // Canal Oficial (#36319)
   pictaTipologiaId: "8",
   // Audiovisual
@@ -3525,10 +3525,10 @@ function loadUserSessionsFromDisk() {
           if (item?.chatId) {
             const { session: cleanSess, changed } = sanitizeLeakedUserSession(
               item,
-              botConfig.pictaChannelId || "36319"
+              botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")
             );
             if (isMasterAdminChat(cleanSess.chatId) && (!cleanSess.channelId || cleanSess.channelId === "0")) {
-              const masterChId = String(botConfig.pictaChannelId || "36319");
+              const masterChId = String(botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"));
               cleanSess.channelId = masterChId;
               cleanSess.channelName = cleanSess.channelName || "Canal Oficial";
               cleanSess.verifiedChannelOwnership = true;
@@ -3978,10 +3978,10 @@ async function loadCloudStateFromTelegram() {
               if (sess?.chatId && !userSessions.has(String(sess.chatId))) {
                 const { session: cleanSess } = sanitizeLeakedUserSession(
                   sess,
-                  botConfig.pictaChannelId || "36319"
+                  botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")
                 );
                 if (isMasterAdminChat(cleanSess.chatId) && (!cleanSess.channelId || cleanSess.channelId === "0")) {
-                  const masterChId = String(botConfig.pictaChannelId || "36319");
+                  const masterChId = String(botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"));
                   cleanSess.channelId = masterChId;
                   cleanSess.channelName = cleanSess.channelName || "Canal Oficial";
                   cleanSess.verifiedChannelOwnership = true;
@@ -4310,7 +4310,7 @@ async function verifyChannelOwnershipByDetail(channelId, accessToken, ownerIdent
   return null;
 }
 async function discoverUserPictaChannels(accessToken, formattedUsername, userFullName, userId, isMaster, profileObj) {
-  const masterDefaultChanId = String(botConfig.pictaChannelId || "36319");
+  const masterDefaultChanId = String(botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"));
   const excludeIds = isMaster ? /* @__PURE__ */ new Set() : /* @__PURE__ */ new Set([masterDefaultChanId]);
   const authHeaders = {
     Authorization: `Bearer ${accessToken}`,
@@ -4646,7 +4646,7 @@ async function performUserPictaLogin(chatId, rawUsername, rawPassword) {
     const groupSummary = extractPictaGroupSummary(userProfileObj);
     const userFullName = userProfileObj && `${userProfileObj.first_name || ""} ${userProfileObj.last_name || ""}`.trim() || userProfileObj?.username || formattedUsername;
     const isMaster = isMasterAdminChat(chatId);
-    const masterDefaultChanId = botConfig.pictaChannelId || "36319";
+    const masterDefaultChanId = botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005");
     const channels = await discoverUserPictaChannels(
       accessToken,
       formattedUsername,
@@ -4738,7 +4738,7 @@ async function findPictaChannel(rawQuery, authToken, chatId) {
   const query = rawQuery.trim();
   if (!query) return [];
   const isMaster = isMasterAdminChat(chatId);
-  const masterChanId = String(botConfig.pictaChannelId || "36319");
+  const masterChanId = String(botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"));
   const excludeIds = isMaster ? /* @__PURE__ */ new Set() : /* @__PURE__ */ new Set([masterChanId]);
   const session = chatId ? userSessions.get(chatId) : void 0;
   let userId = session?.userId;
@@ -5877,7 +5877,7 @@ function findUserChannelSerie(pelserId, chatId) {
     channelSeriesCache,
     ctx.channelId,
     isMasterAdminChat(effectiveChatId),
-    botConfig.pictaChannelId || "36319"
+    botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")
   );
   return scoped.find((s) => Number(s.pelser_id) === Number(pelserId));
 }
@@ -5889,7 +5889,7 @@ function findUserChannelChapter(pubId, chatId) {
     channelSeriesCache,
     ctx.channelId,
     isMasterAdminChat(effectiveChatId),
-    botConfig.pictaChannelId || "36319"
+    botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")
   );
   for (const s of scoped) {
     const ch = (s.chapters || []).find((c) => Number(c.pubId) === Number(pubId));
@@ -5902,7 +5902,7 @@ function resolveSeriesStyleForChannel(chatId, pelserId, serieName) {
   const ctx = getEffectivePictaContext(effectiveChatId);
   const targetChId = ctx.channelId || "";
   const isMaster = isMasterAdminChat(effectiveChatId);
-  const masterChanId = botConfig.pictaChannelId || "36319";
+  const masterChanId = botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005");
   const scoped = filterSeriesForChannel(channelSeriesCache, targetChId, isMaster, masterChanId);
   const normSerie = String(serieName || "").trim().toLowerCase();
   const matchedSerie = (pelserId && pelserId > 0 ? scoped.find((s) => Number(s.pelser_id) === Number(pelserId)) : void 0) || (normSerie ? scoped.find((s) => s.nombre.toLowerCase().trim() === normSerie) : void 0);
@@ -5934,7 +5934,7 @@ async function syncAndGetChannelSeries(chatId) {
   const effectiveChatId = chatId || MASTER_ADMIN_CHAT_ID;
   const isMaster = isMasterAdminChat(effectiveChatId);
   const ctx = getEffectivePictaContext(effectiveChatId);
-  const masterChanId = botConfig.pictaChannelId || "36319";
+  const masterChanId = botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005");
   if (!ctx.isLinked || !ctx.channelId) {
     return [];
   }
@@ -6161,7 +6161,7 @@ async function ensureSerieAndTemporadaId(token, serieName, temporadaRaw, meta = 
     channelSeriesCache,
     effectiveChanId,
     isMaster,
-    botConfig.pictaChannelId || "36319"
+    botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")
   );
   const cachedSerie = scopedSeries.find(
     (s) => meta.serie_pelser_id && Number(s.pelser_id) === Number(meta.serie_pelser_id) || s.nombre.toLowerCase().trim() === cleanSerieName.toLowerCase()
@@ -8537,7 +8537,7 @@ async function uploadFullVerifiedFileToPicta(job, filePath, statusMsgId) {
       "Tu cuenta de Picta no tiene un canal vinculado. Usa /login para iniciar sesi\xF3n y conectar tu propio canal."
     );
   }
-  const masterChanId = botConfig.pictaChannelId || "36319";
+  const masterChanId = botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005");
   const targetChannelId = job.targetChannelId && (isMaster || job.targetChannelId !== masterChanId) ? job.targetChannelId : userContext.channelId;
   const targetChannelName = job.targetChannelName || userContext.channelName || "Mi Canal";
   const tipId = Number(job.tipologiaId || botConfig.pictaTipologiaId || 8);
@@ -9498,7 +9498,7 @@ function stopCloudRunCpuKeepAlive() {
 function resolveJobTargetChannelInfo(job) {
   const isMaster = isMasterAdminChat(job.telegramChatId);
   const ctx = getEffectivePictaContext(job.telegramChatId);
-  const masterDefaultId = botConfig.pictaChannelId || "36319";
+  const masterDefaultId = botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005");
   const channelId = job.targetChannelId && (isMaster || job.targetChannelId !== masterDefaultId) ? job.targetChannelId : ctx.channelId;
   const channelName = job.targetChannelName || ctx.channelName || "Mi Canal";
   if (channelId && !job.targetChannelId) job.targetChannelId = channelId;
@@ -10552,7 +10552,7 @@ function buildAdminUsersSummaryData() {
     currentDateCuba: quotaSettings.currentDateCuba,
     masterAdminChatId: MASTER_ADMIN_CHAT_ID,
     masterAdminPictaUsername: pictaUser?.username || "Admin",
-    masterAdminChannelId: botConfig.pictaChannelId || "36319",
+    masterAdminChannelId: botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"),
     masterAdminChannelName: "Canal Oficial",
     masterAdminDailyCapacity: masterDailyCap,
     masterAdminSeriesToday: masterSeriesToday,
@@ -17552,7 +17552,7 @@ Escribe ahora en el chat tu <b>n\xFAmero de tel\xE9fono</b> (+53...) o tu <b>nom
       const targetChanId = data.replace("user_channel_pick:", "").trim();
       const session = userSessions.get(chatId2);
       const isMaster = isMasterAdminChat(chatId2);
-      const masterChanId = String(botConfig.pictaChannelId || "36319");
+      const masterChanId = String(botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"));
       if (!isMaster && targetChanId === masterChanId) {
         await callTelegramBotApi("answerCallbackQuery", {
           callback_query_id: cq.id,
@@ -18386,7 +18386,7 @@ ${prompts[mode] || "Env\xEDa el nuevo valor al chat:"}`;
     if (data.startsWith("chan_switch:select:")) {
       const targetChanId = data.slice("chan_switch:select:".length).trim();
       const isMaster = isMasterAdminChat(chatId2);
-      const masterChanId = String(botConfig.pictaChannelId || "36319");
+      const masterChanId = String(botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"));
       if (!isMaster && targetChanId === masterChanId) {
         await callTelegramBotApi("answerCallbackQuery", {
           callback_query_id: cq.id,
@@ -19230,7 +19230,7 @@ Esta acci\xF3n eliminar\xE1 o retirar\xE1 el cap\xEDtulo/video de tu canal en Pi
           channelSeriesCache,
           ctx.channelId,
           isMasterAdminChat(chatId2),
-          botConfig.pictaChannelId || "36319"
+          botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")
         );
         for (const s of scopedSeries) {
           if (Array.isArray(s.chapters)) {
@@ -19378,7 +19378,7 @@ Esta acci\xF3n eliminar\xE1 o retirar\xE1 el cap\xEDtulo/video de tu canal en Pi
       });
       pendingPoolAccountByChat.set(chatId2, { step: "awaiting_username", messageId });
       const promptText = `\u2795 <b>A\xD1ADIR CUENTA COLABORADORA AL POOL (+10 VIDEOS/D\xCDA)</b>
-<blockquote>La cuenta que agregues aqu\xED quedar\xE1 guardada en tu Pool y asociada como colaboradora de tu canal <b>${escapeHtml(ctx.channelName || "Canal Oficial")} (#${escapeHtml(ctx.channelId || "36319")})</b>.</blockquote>
+<blockquote>La cuenta que agregues aqu\xED quedar\xE1 guardada en tu Pool y asociada como colaboradora de tu canal <b>${escapeHtml(ctx.channelName || "Canal Oficial")} (#${escapeHtml(ctx.channelId || String(process.env.PICTA_CHANNEL_ID || "59005"))})</b>.</blockquote>
 \u{1F4F1} <b>PASO 1/2:</b> Escribe ahora en el chat el <b>n\xFAmero de tel\xE9fono (+53...)</b> o <b>usuario de Picta</b> de la cuenta colaboradora:
 
 <i>(O escribe /cancelar para volver)</i>`;
@@ -21391,7 +21391,7 @@ Escribe ahora la contrase\xF1a de Picta de esta cuenta:
       try {
         const { userId } = await authenticatePoolPictaAccount(newPoolAcc, true);
         const primaryCtx = getEffectivePictaContext(chatId);
-        const targetChanId = primaryCtx.channelId || botConfig.pictaChannelId || "36319";
+        const targetChanId = primaryCtx.channelId || botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005");
         const primaryTokenOpt = await primaryCtx.accessTokenPromise.catch(() => "");
         if (primaryTokenOpt) {
           await ensurePoolAccountAssociatedWithChannel(primaryTokenOpt, targetChanId, userId).catch(() => {
@@ -21612,7 +21612,7 @@ Toca el canal donde deseas que se suban tus videos:`,
     }
     const session = userSessions.get(chatId);
     if (isMaster && session && (!session.channelId || session.channelId === "0")) {
-      const masterChId = String(botConfig.pictaChannelId || "36319");
+      const masterChId = String(botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"));
       session.channelId = masterChId;
       session.channelName = session.channelName || "Canal Oficial";
       session.verifiedChannelOwnership = true;
@@ -23196,7 +23196,7 @@ async function startServer() {
             id: String(acc.userId || idx + 1),
             phone: acc.username,
             username: acc.displayName || acc.fullName || acc.username,
-            channelId: "36319",
+            channelId: String(process.env.PICTA_CHANNEL_ID || "59005"),
             channelName: "Canal Oficial",
             uploadedToday: acc.uploadedToday || acc.usedToday || 0
           }))
@@ -23213,9 +23213,9 @@ async function startServer() {
         denuncias: commentsAndDenuncias.denuncias,
         series: filterSeriesForChannel(
           channelSeriesCache,
-          botConfig.pictaChannelId || "36319",
+          botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005"),
           true,
-          botConfig.pictaChannelId || "36319"
+          botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005")
         ),
         publications: channelPubs.slice(0, 40),
         quota: {
@@ -23817,7 +23817,7 @@ async function startServer() {
           j.synopsis = sanitizePublicPictaText(j.synopsis);
         }
         if (j.telegramChatId === MASTER_ADMIN_CHAT_ID && !j.targetChannelId) {
-          j.targetChannelId = botConfig.pictaChannelId || "36319";
+          j.targetChannelId = botConfig.pictaChannelId || String(process.env.PICTA_CHANNEL_ID || "59005");
           j.targetChannelName = "Canal Oficial";
         }
       }
