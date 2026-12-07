@@ -1,0 +1,15 @@
+{
+  "name": "picta-bot",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+  "containerEnv": {
+    "NODE_ENV": "production",
+    "PORT": "3000",
+    "PICTA_SCRATCH_DIR": "/workspaces/picta_uploads",
+    "APP_URL": "http://localhost:3000",
+    "PYTHON_BIN": "python3"
+  },
+  "postStartCommand": "bash scripts/codespace_arranque.sh"
+}
